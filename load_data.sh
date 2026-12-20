@@ -5,24 +5,6 @@ read_int32() {
     echo $((16#$hex))
 }
 
-offsets() {
-    file=$1
-
-    magic=$(read_int32 "$file" 0)
-
-    if [ "$magic" != 2051 ]; then
-        echo "Error, magic number of $file doesn't match. Either the file is corrupted or you selected the wrong file"
-        exit 1
-    fi
-
-    count=$(read_int32 "$file" 4)
-    rows=$(read_int32 "$file" 8)
-    cols=$(read_int32 "$file" 12)
-
-    get_image "./data/mnist/MNIST/raw/t10k-images-idx3-ubyte" 0 | wc -l
-}
-
-
 get_image() {
     local file=$1
     local idx=$2
@@ -33,14 +15,28 @@ get_image() {
         exit 1
     fi
 
-    # count=$(read_int32 "$file" 4)
     local rows=$(read_int32 "$file" 8)
     local cols=$(read_int32 "$file" 12)
 
     local START=$((16 + idx*rows*cols))
     local LENGTH=$((rows*cols))
-    
-    od -An -v -tu1 -j $START -N $LENGTH "$file" | xargs -n $cols
+
+    od -An -v -tu1 -j $START -N $LENGTH "$file" | xargs -n "$cols"
 }
 
-get_image "./t10k-images-idx3-ubyte" 0 
+show_image() {
+    awk '
+        {   
+            split($0, values, " ")
+            for (i=1;i<=28;i++) {
+                printf "\033[38;2;%d;%d;%dm█", values[i], values[i], values[i]
+            }
+            printf "\n"
+        }
+    ' <<< "$1"
+}
+
+img=$(get_image "./data/mnist/MNIST/raw/t10k-images-idx3-ubyte" 0)
+show_image "$img"
+
+    
