@@ -1,0 +1,148 @@
+init_scr() {
+    old_term=$(stty -g)
+    stty -echo -icanon min 0 time 0
+}
+
+get_scr_size() {
+    stty size | awk '{print $2}'
+}
+
+set_cursor_position() {
+    printf '\033[%d;%dH' "$2" "$1"
+}
+
+clear_screen() {
+    printf '\033[2J\033[H'
+}
+
+hide_cursor() {
+    printf '\033[?25l'
+}
+
+show_cursor() {
+    printf '\033[?25h'
+}
+
+arr_len() {
+    arr=$1
+    echo "${#arr[@]}" 
+}
+
+create_graph() {
+    # NOTE: All of this is based off of https://github.com/kroitor/asciichart/blob/master/asciichart.js
+    local height="" offset=3 opt
+    OPTIND=1
+    while getopts "h:o:" opt; do
+        case $opt in
+            h) height=$OPTARG ;;
+            o) offset=$OPTARG ;;
+        esac
+    done
+    shift $((OPTIND - 1))
+
+    local -a values=("$@")
+    local n=${#values[@]}
+    (( n == 0 )) && return 1
+
+    local sym_cross='┼' sym_axis='┤' sym_flat='─'
+    local sym_dl='╰' sym_ul='╭' sym_dr='╮' sym_ur='╯' sym_vert='│'
+
+    local min=${values[0]} max=${values[0]} v i
+    for v in "${values[@]}"; do
+        (( v < min )) && min=$v
+        (( v > max )) && max=$v
+    done
+    local range=$(( max - min ))
+    [[ -z $height ]] && height=$range
+
+    local num den q
+    _scale() {
+        if (( range == 0 )); then
+            REPLY=$1
+        else
+            num=$(( 2 * $1 * height + range ))
+            den=$(( 2 * range ))
+            q=$(( num / den ))
+            (( num % den != 0 && num < 0 )) && (( q-- ))
+            REPLY=$q
+        fi
+    }
+
+    _scale "$min"; local min2=$REPLY
+    _scale "$max"; local max2=$REPLY
+    local rows=$(( max2 - min2 ))
+    local width=$(( n + offset ))
+
+    local -a sc
+    for ((i = 0; i < n; i++)); do
+        _scale "${values[i]}"
+        sc[i]=$REPLY
+    done
+
+    # empty grid
+    local -a grid
+    local r c
+    for ((r = 0; r <= rows; r++)); do
+        for ((c = 0; c < width; c++)); do
+            grid[r * width + c]=' '
+        done
+    done
+
+    # axis + labels
+    local y label pos
+    for ((y = min2; y <= max2; y++)); do
+        r=$(( y - min2 ))
+        if (( rows > 0 )); then
+            label=$(awk -v m="$max" -v r="$r" -v R="$range" -v n="$rows" \
+                'BEGIN { printf "%11.2f", m - r * R / n }')
+        else
+            label=$(awk -v y="$y" 'BEGIN { printf "%11.2f", y }')
+        fi
+        pos=$(( offset - ${#label} ))
+        (( pos < 0 )) && pos=0
+        grid[r * width + pos]=$label
+        if (( y == 0 )); then
+            grid[r * width + offset - 1]=$sym_cross
+        else
+            grid[r * width + offset - 1]=$sym_axis
+        fi
+    done
+
+    # plot the line
+    local y0 y1 x from to
+    y0=$(( sc[0] - min2 ))
+    grid[(rows - y0) * width + offset - 1]=$sym_cross
+
+    for ((x = 0; x < n - 1; x++)); do
+        y0=$(( sc[x] - min2 ))
+        y1=$(( sc[x + 1] - min2 ))
+        if (( y0 == y1 )); then
+            grid[(rows - y0) * width + x + offset]=$sym_flat
+        else
+            if (( y0 > y1 )); then
+                grid[(rows - y1) * width + x + offset]=$sym_dl
+                grid[(rows - y0) * width + x + offset]=$sym_dr
+            else
+                grid[(rows - y1) * width + x + offset]=$sym_ul
+                grid[(rows - y0) * width + x + offset]=$sym_ur
+            fi
+            from=$(( y0 < y1 ? y0 : y1 ))
+            to=$(( y0 > y1 ? y0 : y1 ))
+            for ((y = from + 1; y < to; y++)); do
+                grid[(rows - y) * width + x + offset]=$sym_vert
+            done
+        fi
+    done
+
+    # print
+    local line
+    for ((r = 0; r <= rows; r++)); do
+        line=""
+        for ((c = 0; c < width; c++)); do
+            line+=${grid[r * width + c]}
+        done
+        printf '%s\n' "$line"
+    done
+
+    unset -f _scale
+}
