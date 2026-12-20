@@ -19,16 +19,22 @@ function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
     out[2] = cols
 }
 
-function create_mat(str, mat) {
+function create_mat(str, Out,    nr, nc) {
     nr = split(str, rows, ";")
     for (i = 1; i <= nr; i++) {
         nc = split(rows[i], col, " ")
         for (k = 1; k <= nc; k++)
-            mat[i, k] = col[k] + 0
+            Out[i, k] = col[k] + 0
     }
 }
 
-function print_mat(A) {
+function print_mat(A,   sA) {
+    shape(A, sA)
+    nr=sA[1]
+    nc=sA[2]
+    if (nr == 1 || nc==1) {
+        print "Warning: the provided array could be a vector, output could be unpredictable"
+    }
     for (i = 1; i <= nr; i++) {
         for (j = 1; j <= nc; j++)
             printf "%d ", A[i, j]
@@ -36,12 +42,15 @@ function print_mat(A) {
     }
 }
 
-function mat_mul(a, b, c) {
+function print_vec(A) {
+    for (i = 1; i <= length(A); i++) {
+        printf "%d ", A[i]
+    }
+}
+
+function mat_mul(a, b, Out,     sA, sB) {
     shape(a, sA)
     shape(b, sB)
-
-    print "A:", sA[1], sA[2]
-    print "B:", sB[1], sB[2]
 
     if (sA[2] != sB[1]) {
         printf "Error! shapes of matricies do not match."
@@ -55,25 +64,52 @@ function mat_mul(a, b, c) {
             for(k=1;k<=sA[2];k++) {
                 sum+=a[i, k]*b[k, j]
             }
-            printf "C[%d,%d] = %d\n", i, j, sum
-            c[i,j]=sum
+            Out[i,j]=sum
         }
     }
-
-    
 }
+
+function push_vec(V, value) {
+    l = length(V)
+    V[l+1]=value
+}
+
+function push_vecmat(V, value) {
+    l = length(V)
+    V[l+1, 1]=value
+}
+
+function flatten(A, Out,    sA, nr, nc) {
+    shape(A, sA)
+    for (i=1;i<=sA[1];i++) {
+        for(j=1;j<=sA[2];j++) {
+            val=A[i, j]
+            push_vec(Out, val)
+        }
+    }
+}
+
+function transpose(A, Out,  sA) {
+    shape(A, sA)
+    for (i=1;i<=sA[1];i++) {
+        for(j=1;j<=sA[2];j++) {
+            val = A[i, j]
+            Out[j, i]=val
+        }
+    }
+}
+
+
 
 BEGIN {
     create_mat("4 7 2 9 1; 6 3 8 5 2; 1 9 4 7 6; 8 2 5 3 9; 7 6 1 4 8", A)
     create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
 
-    # split("3 8 1 5 7
-    #        9 2 6 4 1
-    #        5 7 3 8 2
-    #        1 4 9 6 3
-    #        8 5 2 7 4", B)
-    mat_mul(A,B,C)
-    shape(A, As)
-    printf "Shape: %d %d\n", As[1], As[2]
-    print_mat(C)
+    print_mat(B)
+    printf "\n"
+    transpose(B, Bt)
+    print_mat(Bt)
+    printf "\n"
+    flatten(B, Bf)
+    print_vec(Bf)
 }
