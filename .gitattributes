@@ -1,2 +1,2 @@
-*.sh linguist-language=Shell
+*.sh linguist-language=Shell linguist-detectable=true
 *.awk linguist-language=Awk
