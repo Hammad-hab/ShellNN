@@ -1,5 +1,5 @@
 function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
-    rows = -1; cols = -1
+    rows = 0; cols = 0
 
     for (k in a) {
         split(k, parts, SUBSEP)
@@ -40,21 +40,27 @@ function mat_mul(a, b, c) {
     shape(a, sA)
     shape(b, sB)
 
+    print "A:", sA[1], sA[2]
+    print "B:", sB[1], sB[2]
+
     if (sA[2] != sB[1]) {
         printf "Error! shapes of matricies do not match."
         exit 1
     }
 
-    for (i=1;i<sA[1];i++)
+    for (i=1;i<=sA[1];i++)
     {
-        for(j=1;j<sB[2];j++) {
+        for(j=1;j<=sB[2];j++) {
             sum=0
-            for(k=1;k<sA[2];k++) {
+            for(k=1;k<=sA[2];k++) {
                 sum+=a[i, k]*b[k, j]
             }
+            printf "C[%d,%d] = %d\n", i, j, sum
             c[i,j]=sum
         }
     }
+
+    
 }
 
 BEGIN {
@@ -68,5 +74,6 @@ BEGIN {
     #        8 5 2 7 4", B)
     mat_mul(A,B,C)
     shape(A, As)
+    printf "Shape: %d %d\n", As[1], As[2]
     print_mat(C)
 }
