@@ -45,7 +45,7 @@ create_graph() {
     (( n == 0 )) && return 1
 
     local sym_cross='┼' sym_axis='┤' sym_flat='─'
-    local sym_dl='╰' sym_ul='╭' sym_dr='╮' sym_ur='╯' sym_vert='│'
+    local sym_dl='└' sym_ul='┌' sym_dr='┐' sym_ur='┘' sym_vert='│'
 
     local min=${values[0]} max=${values[0]} v i
     for v in "${values[@]}"; do
