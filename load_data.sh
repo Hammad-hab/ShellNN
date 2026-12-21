@@ -28,7 +28,8 @@ get_image() {
 
 get_n_images() {
     local file=$1
-    local count=$2
+    local start=$2
+    local count=$3
     local magic=$(read_int32 "$file" 0)
 
     if [ "$magic" != 2051 ]; then
@@ -40,16 +41,20 @@ get_n_images() {
     local rows=$(read_int32 "$file" 8)
     local cols=$(read_int32 "$file" 12)
     
-    if [ $max_count -gt $count ]; then
+    if [ $count -gt $max_count ]; then
         echo "Error, get_n_images attempted to load $count samples even though dataset only had $max_count"
         exit 1
     fi
-    for ((i=0; i<count; i++)); do
+    imgs=""
+    for ((i=start; i<count; i++)); do
         local START=$((16 + i*rows*cols))
         local LENGTH=$((rows*cols))
     
         img=$(od -An -v -tu1 -j $START -N $LENGTH "$file" | xargs -n "$cols")
+        imgs+="$img;"
     done
+
+    printf -- '%s\n' "$imgs"
 }
 
 
@@ -65,7 +70,30 @@ show_image() {
     ' <<< "$1"
 }
 
-img=$(get_image "./data/mnist/MNIST/raw/t10k-images-idx3-ubyte" 4)
-show_image "$img"
 
-    
+show_images() {
+    N_IMAGES=$2
+    awk -v nimages="$N_IMAGES" '
+        {   
+            split($0, values, ";")
+            for (i=1;i<=nimages;i++) {
+                img=values[i]
+                split($0, rgbs, " ")
+                for (i=1;i<=28;i++) {
+                    printf "\033[38;2;%d;%d;%dm█", rgbs[i], rgbs[i], rgbs[i]
+                }
+            }
+            printf "\n"
+        }
+    ' <<< "$1"
+}
+
+
+# note: it'll be a challenge to pass images to and from awk. Currently I'm
+# just going to concatenate the images and divide the in awk. However there is 
+# another, better way that I'll implement in the future:
+# Essentially, my better idea is to put the loop outside of awk. I'll
+# run the epoch loop in bash, and pass 1 image per iteration into awk
+# This would allow me to make gradient descent without batching. I can combine
+# both the concatenation AND this idea to create mini-batch later too, but that's a different
+# process!.
