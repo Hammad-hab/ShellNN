@@ -101,15 +101,15 @@ function transpose(A, Out,  sA) {
 
 
 
-BEGIN {
-    create_mat("4 7 2 9 1; 6 3 8 5 2; 1 9 4 7 6; 8 2 5 3 9; 7 6 1 4 8", A)
-    create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
+# BEGIN {
+#     create_mat("4 7 2 9 1; 6 3 8 5 2; 1 9 4 7 6; 8 2 5 3 9; 7 6 1 4 8", A)
+#     create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
 
-    print_mat(B)
-    printf "\n"
-    transpose(B, Bt)
-    print_mat(Bt)
-    printf "\n"
-    flatten(B, Bf)
-    print_vec(Bf)
-}
+#     print_mat(B)
+#     printf "\n"
+#     transpose(B, Bt)
+#     print_mat(Bt)
+#     printf "\n"
+#     flatten(B, Bf)
+#     print_vec(Bf)
+# }

@@ -40,7 +40,7 @@ get_n_images() {
     local max_count=$(read_int32 "$file" 4)
     local rows=$(read_int32 "$file" 8)
     local cols=$(read_int32 "$file" 12)
-    
+
     if [ $count -gt $max_count ]; then
         echo "Error, get_n_images attempted to load $count samples even though dataset only had $max_count"
         exit 1
@@ -49,7 +49,7 @@ get_n_images() {
     for ((i=start; i<count; i++)); do
         local START=$((16 + i*rows*cols))
         local LENGTH=$((rows*cols))
-    
+
         img=$(od -An -v -tu1 -j $START -N $LENGTH "$file" | xargs -n "$cols")
         imgs+="$img;"
     done
@@ -60,7 +60,7 @@ get_n_images() {
 
 show_image() {
     awk '
-        {   
+        {
             split($0, values, " ")
             for (i=1;i<=28;i++) {
                 printf "\033[38;2;%d;%d;%dm█", values[i], values[i], values[i]
@@ -74,7 +74,7 @@ show_image() {
 show_images() {
     N_IMAGES=$2
     awk -v nimages="$N_IMAGES" '
-        {   
+        {
             split($0, values, ";")
             for (i=1;i<=nimages;i++) {
                 img=values[i]
@@ -90,7 +90,7 @@ show_images() {
 
 
 # note: it'll be a challenge to pass images to and from awk. Currently I'm
-# just going to concatenate the images and divide the in awk. However there is 
+# just going to concatenate the images and divide the in awk. However there is
 # another, better way that I'll implement in the future:
 # Essentially, my better idea is to put the loop outside of awk. I'll
 # run the epoch loop in bash, and pass 1 image per iteration into awk
