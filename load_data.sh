@@ -46,15 +46,25 @@ get_n_images() {
         exit 1
     fi
     imgs=""
-    for ((i=start; i<count; i++)); do
+    for ((i=start; i<start+count; i++)); do
         local START=$((16 + i*rows*cols))
         local LENGTH=$((rows*cols))
 
-        img=$(od -An -v -tu1 -j $START -N $LENGTH "$file" | xargs -n "$cols")
+        img=$(od -An -v -tu1 -j $START -N $LENGTH "$file" |
+            awk -v cols="$cols" '
+            {
+                for (i = 1; i <= NF; i++) {
+                    printf "%d", $i
+                    if (++n % cols == 0)
+                        printf ")"
+                    else
+                        printf " "
+                }
+            }')
         imgs+="$img;"
     done
 
-    printf -- '%s\n' "$imgs"
+    printf -- '%s' "$imgs"
 }
 
 

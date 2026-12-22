@@ -20,7 +20,7 @@ function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
 }
 
 function create_mat(str, Out,    nr, nc) {
-    nr = split(str, rows, ";")
+    nr = split(str, rows, ")")
     for (i = 1; i <= nr; i++) {
         nc = split(rows[i], col, " ")
         for (k = 1; k <= nc; k++)
@@ -102,7 +102,7 @@ function transpose(A, Out,  sA) {
 
 
 # BEGIN {
-#     create_mat("4 7 2 9 1; 6 3 8 5 2; 1 9 4 7 6; 8 2 5 3 9; 7 6 1 4 8", A)
+#     create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
 #     create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
 
 #     print_mat(B)

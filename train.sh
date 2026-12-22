@@ -2,23 +2,38 @@
 
 data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
 
-EPOCHS=1
+EPOCHS=2
 train() {
     mkfifo model_batch_pipe;
-    awk -f model.awk < model_batch_pipe &
+    mkfifo model_response_pipe;
+
+    awk -f util.awk -f model.awk < model_batch_pipe >  model_response_pipe &
     processid=$!
     exec 3>model_batch_pipe
-    
+    exec 4<>model_response_pipe
+
     START=0
     BATCH_SIZE=16
     for ((i=0; i<EPOCHS;i++)) {
         img_batch=$(get_n_images "$data_path" $START $BATCH_SIZE)
         # show_images "$img_batch" $BATCH_SIZE
+        printf "Running EPOCH%s\n" "$i"
         printf "%s\nEND-BATCH\n" "$img_batch" >&3
-        ((SIZE+=BATCH_SIZE))
+
+        read -r RESPONSE <&4
+        if [[ "$RESPONSE" != "DONE" ]]; then
+            printf "Train loop encountered unexpected output from process %s. Epoch %s, Response %s\n" "$processid" "$i" "$RESPONSE"
+            # exit 1
+        fi
+
+        ((START+=BATCH_SIZE))
     }
 
-    rm model_batch_pipe
+    exec 3>&-
+    exec 4>&-
+    wait "$processid"
+
+    rm model_batch_pipe model_response_pipe
  }
 
 train
