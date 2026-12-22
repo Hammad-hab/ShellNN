@@ -14,9 +14,11 @@ train() {
     for ((i=0; i<EPOCHS;i++)) {
         img_batch=$(get_n_images "$data_path" $START $BATCH_SIZE)
         # show_images "$img_batch" $BATCH_SIZE
-        echo "$img_batch" >&3
+        printf "%s\nEND-BATCH\n" "$img_batch" >&3
         ((SIZE+=BATCH_SIZE))
     }
+
+    rm model_batch_pipe
  }
 
 train

@@ -1,8 +1,8 @@
-BEGIN {
-    while ((getline line) > 0) {
-        if (line == "END")
-            break
-
-        print "Received:", line
+{
+    if ($0 == "END-BATCH") {
+        printf "%s", batch
+        fflush()
+    } else {
+        batch = batch $0 "\n"
     }
 }
