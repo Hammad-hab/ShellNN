@@ -1,4 +1,6 @@
 function Linear(in_features, out_features, x, layerOut,      w, wT, shapeW, b, prod) {
+    # this was implemented from studying 
+    # https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/linear.py#L53
     kaiming_he(256, 784, w)
     transpose(w, wT)
     shape(wT, shapeW)
