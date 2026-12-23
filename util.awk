@@ -1,6 +1,7 @@
 function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
     rows = 0; cols = 0
-
+    delete seen_r
+    delete seen_c
     for (k in a) {
         split(k, parts, SUBSEP)
 
@@ -33,18 +34,18 @@ function print_mat(A,   sA) {
     nr=sA[1]
     nc=sA[2]
     if (nr == 1 || nc==1) {
-        print "Warning: the provided array could be a vector, output could be unpredictable"
+        print "Warning: the provided array could be a vector, output could be unpredictable" > "/dev/stderr"
     }
     for (i = 1; i <= nr; i++) {
         for (j = 1; j <= nc; j++)
-            printf "%d ", A[i, j]
-        printf "\n"
+            printf "%d ", A[i, j]  > "/dev/stderr"
+        printf "\n" > "/dev/stderr"
     }
 }
 
 function print_vec(A) {
     for (i = 1; i <= length(A); i++) {
-        printf "%d ", A[i]
+        printf "%d ", A[i]  > "/dev/stderr"
     }
 }
 
@@ -53,7 +54,7 @@ function mat_mul(a, b, Out,     sA, sB) {
     shape(b, sB)
 
     if (sA[2] != sB[1]) {
-        printf "Error! shapes of matricies do not match."
+        printf "mat_mul: Error! shapes of matricies do not match." > "/dev/stderr"
         exit 1
     }
 
@@ -74,7 +75,7 @@ function mat_add(a, b, Out,     sA, sB) {
     shape(b, sB)
 
     if (sA[1] != sB[1] || sA[2] != sB[2]) {
-        printf "Error! shapes of matrices do not match."
+        printf "mat_add: Error! shapes of matrices do not match." > "/dev/stderr"
         exit 1
     }
 
@@ -98,6 +99,7 @@ function push_vecmat(V, value) {
 
 function flatten(A, Out,    sA, nr, nc) {
     shape(A, sA)
+    clear_array(Out)
     for (i=1;i<=sA[1];i++) {
         for(j=1;j<=sA[2];j++) {
             val=A[i, j]
@@ -176,14 +178,14 @@ function box_muller_norm() { # https://en.wikipedia.org/wiki/Box%E2%80%93Muller_
     return x
 }
 
-function kaiming_he(sX, sY, Out) {
+function kaiming_he(sX, sY, Out,    fan_in, standarddv, i, j, x) {
     fan_in = sX
     standarddv=sqrt(2/fan_in)
 
     for (i=1;i<=sX;i++) {
         for(j=1;j<=sY;j++) {
             x = box_muller_norm()
-            Out[i, j] = x *standarddv
+            Out[i, j] = x * standarddv
         }
     }
 }

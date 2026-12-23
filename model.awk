@@ -1,5 +1,12 @@
-function linear(InLen, outLen, layerOut) {
+function Linear(in_features, out_features, x, layerOut,      w, wT, shapeW, b, prod) {
+    kaiming_he(256, 784, w)
+    transpose(w, wT)
+    shape(wT, shapeW)
+    kaiming_he(1, 256, b)
 
+    mat_mul(tensorT, wT, prod)
+    mat_add(prod, b, layerOut)
+    printf "Matrix2 Rows %d, Cols %d\n", shapeW[1], shapeW[2] > "/dev/stderr"
 }
 
 {
@@ -8,17 +15,22 @@ function linear(InLen, outLen, layerOut) {
         for (i=1;i<=length(images);i++) {
             image = images[i]
             create_mat(image, tensor, shapeT)
-            shape(tensor, shapeT)
             flatten(tensor, flatTensor)
+            transpose(flatTensor, tensorT)
+            shape(tensorT, shapeF)
+            
 
-            kaiming_he(784, 256, w)
-            transpose(w, wT)
-            shape(w, wTshape)
-            # kaiming_he(1, 256, Bias1)
-            # shape`
-            # L1=mat_add(mat_mul(tensor, transpose(Weight1)), Bias1)
-            # print_vec(L1)
-            printf "Rows %d, Cols %d\n", wTshape[1], wTshape[2] > "/dev/stderr"
+            # kaiming_he(256, 784, w)
+            # transpose(w, wT)
+            # shape(wT, shapeW)
+            # kaiming_he(1, 256, b)
+            # # shape
+            printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
+            # printf "Matrix2 Rows %d, Cols %d\n", shapeW[1], shapeW[2] > "/dev/stderr"
+            # mat_mul(tensorT, wT, prod)
+            # mat_add(prod, b, l1)
+            Linear(784, 256, tensorT, l1)
+            print_mat(l1)
         }
         print "DONE"
         batch = ""

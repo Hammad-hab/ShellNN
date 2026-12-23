@@ -10,8 +10,22 @@ train() {
 
     awk -f util.awk -f model.awk < model_batch_pipe >  model_response_pipe &
     processid=$!
+
+    cleanup() {
+            echo "Cleaning up..."
+            kill "$processid" 2>/dev/null
+            wait "$processid" 2>/dev/null
+            exec 3>&-
+            exec 4>&-
+            rm -f model_batch_pipe model_response_pipe
+    }
+    trap cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+
     exec 3>model_batch_pipe
     exec 4<>model_response_pipe
+
 
     START=0
     BATCH_SIZE=16
