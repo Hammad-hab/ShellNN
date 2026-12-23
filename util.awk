@@ -181,11 +181,16 @@ function kaiming_he(sX, sY, Out) {
     standarddv=sqrt(2/fan_in)
 
     for (i=1;i<=sX;i++) {
-        for(j=0;j<=sY;j++) {
+        for(j=1;j<=sY;j++) {
             x = box_muller_norm()
             Out[i, j] = x *standarddv
         }
     }
+}
+
+function clear_array(arr,    key) {
+    for (key in arr)
+        delete arr[key]
 }
 # BEGIN {
 #     # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)

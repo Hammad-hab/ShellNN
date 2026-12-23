@@ -9,14 +9,16 @@ function linear(InLen, outLen, layerOut) {
             image = images[i]
             create_mat(image, tensor, shapeT)
             shape(tensor, shapeT)
-            flatten(tensor, tensor)
+            flatten(tensor, flatTensor)
 
-            kaiming_he(1, 784, Weight1)
-            kaiming_he(1, 784, Bias1)
-
-            L1=mat_add(mat_mul(tensor, transpose(Weight1)), Bias1)
-            print_vec(L1)
-            # printf "Rows %d, Cols %d\n", shapeT[1], shapeT[2] > "/dev/stderr"
+            kaiming_he(784, 256, w)
+            transpose(w, wT)
+            shape(w, wTshape)
+            # kaiming_he(1, 256, Bias1)
+            # shape`
+            # L1=mat_add(mat_mul(tensor, transpose(Weight1)), Bias1)
+            # print_vec(L1)
+            printf "Rows %d, Cols %d\n", wTshape[1], wTshape[2] > "/dev/stderr"
         }
         print "DONE"
         batch = ""
