@@ -99,17 +99,53 @@ function transpose(A, Out,  sA) {
     }
 }
 
+function create_mat_zeros(sX, sY, Out) {
+    # mat_exp=""
+    for (i=1;i<=sX;i++) {
+        for (j=1;j<=sY;j++) {
+            # mat_exp += "0"
+            # if (!((j+1) > sY)) {
+            #     mat_exp += " "
+            # }
+            Out[i, j] = 0
+        }
+        # if (!((j+1) > sY)) {
+        #     mat_exp += ")"
+        # }
+    }
+    # print_mat(Out)
+    # create_mat(mat_exp, Out)
+}
 
 
-# BEGIN {
-#     create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
-#     create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
+function create_mat_ones(sX, sY, Out) {
+    # mat_exp=""
+    for (i=1;i<=sX;i++) {
+        for (j=1;j<=sY;j++) {
+            # mat_exp += "0"
+            # if (!((j+1) > sY)) {
+            #     mat_exp += " "
+            # }
+            Out[i, j] = 1
+        }
+        # if (!((j+1) > sY)) {
+        #     mat_exp += ")"
+        # }
+    }
+    # print_mat(Out)
+    # create_mat(mat_exp, Out)
+}
 
-#     print_mat(B)
-#     printf "\n"
-#     transpose(B, Bt)
-#     print_mat(Bt)
-#     printf "\n"
-#     flatten(B, Bf)
-#     print_vec(Bf)
-# }
+function max(a, b) {
+    return a > b ? a : b
+}
+function min(a, b) {
+    return a < b ? a : b
+}
+BEGIN {
+    # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
+    # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
+    create_mat_zeros(5, 5, B)
+    # print_mat(B)
+    printf "\n"
+}
