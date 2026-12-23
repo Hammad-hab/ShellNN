@@ -25,7 +25,7 @@ show_cursor() {
 
 arr_len() {
     arr=$1
-    echo "${#arr[@]}" 
+    echo "${#arr[@]}"
 }
 
 create_graph() {

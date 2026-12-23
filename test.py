@@ -16,4 +16,4 @@ B = np.array([
     [8, 5, 2, 7, 4]
 ])
 
-print(A*B)
+print(A@B)

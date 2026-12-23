@@ -19,7 +19,7 @@ function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
     out[2] = cols
 }
 
-function create_mat(str, Out,    nr, nc) {
+function create_mat(str, Out, shape,   nr, nc) {
     nr = split(str, rows, ")")
     for (i = 1; i <= nr; i++) {
         nc = split(rows[i], col, " ")
@@ -65,6 +65,23 @@ function mat_mul(a, b, Out,     sA, sB) {
                 sum+=a[i, k]*b[k, j]
             }
             Out[i,j]=sum
+        }
+    }
+}
+
+function mat_add(a, b, Out,     sA, sB) {
+    shape(a, sA)
+    shape(b, sB)
+
+    if (sA[1] != sB[1] || sA[2] != sB[2]) {
+        printf "Error! shapes of matrices do not match."
+        exit 1
+    }
+
+    for (i=1;i<=sA[1];i++)
+    {
+        for(j=1;j<=sA[2];j++) {
+            Out[i,j] = a[i,j] + b[i,j]
         }
     }
 }
@@ -142,10 +159,38 @@ function max(a, b) {
 function min(a, b) {
     return a < b ? a : b
 }
-BEGIN {
-    # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
-    # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
-    create_mat_zeros(5, 5, B)
-    # print_mat(B)
-    printf "\n"
+
+function pi() {
+    return 3.14159265
 }
+
+function box_muller_norm() { # https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform
+    srand();
+    u1=rand()
+    u2=rand()
+    R= sqrt(-2*log(u1)) # note to self: in awk log calculates using base e, not 10
+    theta=2*pi()*u2
+    x = R*cos(theta)
+    y = R*sin(theta)
+
+    return x
+}
+
+function kaiming_he(sX, sY, Out) {
+    fan_in = sX
+    standarddv=sqrt(2/fan_in)
+
+    for (i=1;i<=sX;i++) {
+        for(j=0;j<=sY;j++) {
+            x = box_muller_norm()
+            Out[i, j] = x *standarddv
+        }
+    }
+}
+# BEGIN {
+#     # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
+#     # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
+#     create_mat_zeros(5, 5, B)
+#     # print_mat(B)
+#     printf "\n"
+# }

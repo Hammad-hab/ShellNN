@@ -4,6 +4,7 @@ data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
 
 EPOCHS=10
 train() {
+    rm model_batch_pipe model_response_pipe
     mkfifo model_batch_pipe;
     mkfifo model_response_pipe;
 
