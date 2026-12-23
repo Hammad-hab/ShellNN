@@ -2,7 +2,7 @@
 
 data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
 
-EPOCHS=2
+EPOCHS=10
 train() {
     mkfifo model_batch_pipe;
     mkfifo model_response_pipe;
@@ -15,6 +15,7 @@ train() {
     START=0
     BATCH_SIZE=16
     for ((i=0; i<EPOCHS;i++)) {
+        ((START=i*BATCH_SIZE))
         img_batch=$(get_n_images "$data_path" $START $BATCH_SIZE)
         # show_images "$img_batch" $BATCH_SIZE
         printf "Running EPOCH%s\n" "$i"
@@ -26,7 +27,6 @@ train() {
             # exit 1
         fi
 
-        ((START+=BATCH_SIZE))
     }
 
     exec 3>&-

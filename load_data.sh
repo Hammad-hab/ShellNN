@@ -61,7 +61,7 @@ get_n_images() {
                         printf " "
                 }
             }')
-        imgs+="$img;"
+        imgs+="$img]"
     done
 
     printf -- '%s' "$imgs"
