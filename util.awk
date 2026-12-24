@@ -38,7 +38,7 @@ function print_mat(A,   sA) {
     }
     for (i = 1; i <= nr; i++) {
         for (j = 1; j <= nc; j++)
-            printf "%d ", A[i, j]  > "/dev/stderr"
+            printf "%.6f ", A[i, j]  > "/dev/stderr"
         printf "\n" > "/dev/stderr"
     }
 }
@@ -166,8 +166,7 @@ function pi() {
     return 3.14159265
 }
 
-function box_muller_norm() { # https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform
-    srand();
+function box_muller_norm(    u1, u2, R, theta, x) { # https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform
     u1=rand()
     u2=rand()
     R= sqrt(-2*log(u1)) # note to self: in awk log calculates using base e, not 10
@@ -185,7 +184,8 @@ function kaiming_he(sX, sY, Out,    fan_in, standarddv, i, j, x) {
     for (i=1;i<=sX;i++) {
         for(j=1;j<=sY;j++) {
             x = box_muller_norm()
-            Out[i, j] = x * standarddv
+            Out[i, j] = x*standarddv
+            # printf "x=%f, std=%f, weight=%f\n", x, standarddv, Out[i,j]
         }
     }
 }
@@ -194,10 +194,21 @@ function clear_array(arr,    key) {
     for (key in arr)
         delete arr[key]
 }
-# BEGIN {
-#     # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
-#     # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
-#     create_mat_zeros(5, 5, B)
-#     # print_mat(B)
-#     printf "\n"
-# }
+BEGIN {
+    # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
+    # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
+    # create_mat_zeros(5, 5, B)
+    # print_mat(B)
+    # srand();
+    
+    kaiming_he(256, 784, layer["w"])
+    # print "Direct access:"
+    # print layer["w"][1,1]
+    # print layer["w"][1,2]
+    # print layer["w"][2,1]
+    print_mat(layer["w"])
+    # printf "\n"
+    # 
+    # for (i = 1; i <= 10; i++)
+        # print box_muller_norm()
+}
