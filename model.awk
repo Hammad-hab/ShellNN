@@ -1,7 +1,6 @@
-function create_layer(in_features, out_features, layer) {
+function create_layer(in_features, out_features, layer) { # https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/linear.py#L53
     kaiming_he(in_features, out_features, layer["weights"])
     kaiming_he(1, out_features, layer["biases"])
-
 }
 
 function do_forward(layer, x, layerOut,    _prod) {
@@ -9,9 +8,15 @@ function do_forward(layer, x, layerOut,    _prod) {
     mat_add(_prod, layer["biases"], layerOut)
 }
 
+function to_tensor(image, output,    tensor, shapeT, flatTensor) {
+    create_mat(image, tensor, shapeT)
+    flatten(tensor, flatTensor)
+    transpose(flatTensor, output)
+}
+
 # function Linear(in_features, out_features, x, layerOut,      w, wT, shapeW, b, prod) {
 #     # this was implemented from studying
-#     # https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/linear.py#L53
+#     
 #     kaiming_he(256, 784, w)
 #     transpose(w, wT)
 #     shape(wT, shapeW)
@@ -24,6 +29,8 @@ function do_forward(layer, x, layerOut,    _prod) {
 BEGIN {
     srand()
     create_layer(784, 256, layer1)
+    create_layer(256, 128, layer2)
+    create_layer(128, 10, layer3)
 }
 
 {
@@ -32,10 +39,7 @@ BEGIN {
         printf "Images extracted: %d\n", length(images) > "/dev/stderr"
         for (i=1;i<=length(images);i++) {
             image = images[i]
-            create_mat(image, tensor, shapeT)
-            flatten(tensor, flatTensor)
-            transpose(flatTensor, tensorT)
-            shape(tensorT, shapeF)
+            to_tensor(image, imageTensor)
 
 
             # kaiming_he(256, 784, w)
@@ -46,20 +50,20 @@ BEGIN {
             # printf "Matrix2 Rows %d, Cols %d\n", shapeW[1], shapeW[2] > "/dev/stderr"
             # mat_mul(tensorT, wT, prod)
             # mat_add(prod, b, l1)
-            # do_forward(layer1, tensorT, layer1Out)
+            do_forward(layer1, imageTensor, layer1Out)
+            do_forward(layer2, layer1Out, layer2Out)
+            do_forward(layer3, layer2Out, layer3Out)
             # Linear(784, 256, tensorT, l1)
-            # print_mat(layer1Out)
-            printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
+            # print_mat(layer3Out)
+            # printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
         }
         # for (i = 1; i <= length(images); i++) {
         #     printf "BEFORE: i=%d\n", i > "/dev/stderr"
-
         #     image = images[i]
         #     create_mat(image, tensor, shapeT)
         #     flatten(tensor, flatTensor)
         #     transpose(flatTensor, tensorT)
         #     shape(tensorT, shapeF)
-
         #      printf "AFTER: i=%d\n", i > "/dev/stderr"
         # }
         print "DONE"

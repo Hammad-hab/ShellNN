@@ -30,7 +30,7 @@ for _ in range(500):
         loss.backward()
         optim.step()
         avg_loss.append(loss.item())
-        
+
     print("MEAN:", np.mean(avg_loss))
 
 torch.save(model, "mnist.pt")
