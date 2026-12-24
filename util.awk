@@ -20,7 +20,7 @@ function shape(a, out,    k, parts, seen_r, seen_c, rows, cols) {
     out[2] = cols
 }
 
-function create_mat(str, Out, shape,   nr, nc) {
+function create_mat(str, Out, shape,   nr, nc, i, k) {
     nr = split(str, rows, ")")
     for (i = 1; i <= nr; i++) {
         nc = split(rows[i], col, " ")
@@ -29,7 +29,7 @@ function create_mat(str, Out, shape,   nr, nc) {
     }
 }
 
-function print_mat(A,   sA) {
+function print_mat(A,   sA, i, j) {
     shape(A, sA)
     nr=sA[1]
     nc=sA[2]
@@ -43,13 +43,13 @@ function print_mat(A,   sA) {
     }
 }
 
-function print_vec(A) {
+function print_vec(A,    i) {
     for (i = 1; i <= length(A); i++) {
-        printf "%d ", A[i]  > "/dev/stderr"
+        printf "%.6f ", A[i]  > "/dev/stderr"
     }
 }
 
-function mat_mul(a, b, Out,     sA, sB) {
+function mat_mul(a, b, Out,     sA, sB, i, j, sum) {
     shape(a, sA)
     shape(b, sB)
 
@@ -70,7 +70,7 @@ function mat_mul(a, b, Out,     sA, sB) {
     }
 }
 
-function mat_add(a, b, Out,     sA, sB) {
+function mat_add(a, b, Out,     sA, sB, i, j) {
     shape(a, sA)
     shape(b, sB)
 
@@ -97,7 +97,7 @@ function push_vecmat(V, value) {
     V[l+1, 1]=value
 }
 
-function flatten(A, Out,    sA, nr, nc) {
+function flatten(A, Out,    sA, nr, nc, i, j) {
     shape(A, sA)
     clear_array(Out)
     for (i=1;i<=sA[1];i++) {
@@ -108,7 +108,7 @@ function flatten(A, Out,    sA, nr, nc) {
     }
 }
 
-function transpose(A, Out,  sA) {
+function transpose(A, Out,    sA, i, j) {
     shape(A, sA)
     for (i=1;i<=sA[1];i++) {
         for(j=1;j<=sA[2];j++) {
@@ -118,7 +118,7 @@ function transpose(A, Out,  sA) {
     }
 }
 
-function create_mat_zeros(sX, sY, Out) {
+function create_mat_zeros(sX, sY, Out,    i,  j) {
     # mat_exp=""
     for (i=1;i<=sX;i++) {
         for (j=1;j<=sY;j++) {
@@ -137,7 +137,7 @@ function create_mat_zeros(sX, sY, Out) {
 }
 
 
-function create_mat_ones(sX, sY, Out) {
+function create_mat_ones(sX, sY, Out,   i,  j) {
     # mat_exp=""
     for (i=1;i<=sX;i++) {
         for (j=1;j<=sY;j++) {
@@ -194,21 +194,22 @@ function clear_array(arr,    key) {
     for (key in arr)
         delete arr[key]
 }
-BEGIN {
+
+# BEGIN {
     # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
     # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
     # create_mat_zeros(5, 5, B)
     # print_mat(B)
     # srand();
-    
-    kaiming_he(256, 784, layer["w"])
+
+    # kaiming_he(256, 784, layer["w"])
     # print "Direct access:"
     # print layer["w"][1,1]
     # print layer["w"][1,2]
     # print layer["w"][2,1]
-    print_mat(layer["w"])
+    # print_mat(layer["w"])
     # printf "\n"
-    # 
+    #
     # for (i = 1; i <= 10; i++)
         # print box_muller_norm()
-}
+# }
