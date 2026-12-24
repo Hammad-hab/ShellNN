@@ -29,7 +29,7 @@ arr_len() {
 }
 
 create_graph() {
-    # NOTE: All of this is based off of https://github.com/kroitor/asciichart/blob/master/asciichart.js
+    # NOTE: All of this is directly ported off of https://github.com/kroitor/asciichart/blob/master/asciichart.js
     local height="" offset=3 opt
     OPTIND=1
     while getopts "h:o:" opt; do

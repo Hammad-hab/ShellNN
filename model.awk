@@ -16,7 +16,7 @@ function to_tensor(image, output,    tensor, shapeT, flatTensor) {
 
 # function Linear(in_features, out_features, x, layerOut,      w, wT, shapeW, b, prod) {
 #     # this was implemented from studying
-#     
+#
 #     kaiming_he(256, 784, w)
 #     transpose(w, wT)
 #     shape(wT, shapeW)
@@ -51,10 +51,12 @@ BEGIN {
             # mat_mul(tensorT, wT, prod)
             # mat_add(prod, b, l1)
             do_forward(layer1, imageTensor, layer1Out)
-            do_forward(layer2, layer1Out, layer2Out)
-            do_forward(layer3, layer2Out, layer3Out)
+            relu_mat2d(layer1Out, layer1OutRectified)
+            do_forward(layer2, layer1OutRectified, layer2Out)
+            relu_mat2d(layer2Out, layer2OutRectified)
+            do_forward(layer3, layer2OutRectified, layer3Out)
             # Linear(784, 256, tensorT, l1)
-            # print_mat(layer3Out)
+            print_mat(layer3Out)
             # printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
         }
         # for (i = 1; i <= length(images); i++) {

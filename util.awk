@@ -162,6 +162,19 @@ function min(a, b) {
     return a < b ? a : b
 }
 
+function relu(x) {
+   return max(0, x)
+}
+
+function relu_mat2d(A, Out,   sA,i,j) {
+     shape(A, sA)
+     for (i=1;i<=sA[1];i++) {
+         for (j=1;j<=sA[2];j++) {
+             Out[i,j] = relu(A[i,j])
+         }
+     }
+}
+
 function pi() {
     return 3.14159265
 }
