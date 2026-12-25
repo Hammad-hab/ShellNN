@@ -25,11 +25,11 @@ function create_mat(str, Out, shape,   nr, nc, i, k) {
     for (i = 1; i <= nr; i++) {
         nc = split(rows[i], col, " ")
         for (k = 1; k <= nc; k++)
-            Out[i, k] = col[k] + 0
+            Out[i, k] = col[k]/255 + 0
     }
 }
 
-function print_mat(A,   sA, i, j) {
+function print_mat(A,   nr, nc, sA, i, j) {
     shape(A, sA)
     nr=sA[1]
     nc=sA[2]
@@ -47,6 +47,7 @@ function print_vec(A,    i) {
     for (i = 1; i <= length(A); i++) {
         printf "%.6f ", A[i]  > "/dev/stderr"
     }
+    printf "\n\n\n" > "/dev/stderr"
 }
 
 function mat_mul(a, b, Out,     sA, sB, i, j, sum) {
@@ -87,7 +88,7 @@ function mat_add(a, b, Out,     sA, sB, i, j) {
     }
 }
 
-function push_vec(V, value) {
+function push_vec(V, value,     l) {
     l = length(V)
     V[l+1]=value
 }
@@ -97,13 +98,20 @@ function push_vecmat(V, value) {
     V[l+1, 1]=value
 }
 
-function flatten(A, Out,    sA, nr, nc, i, j) {
+function dump_keys(A, k) {
+    for (k in A)
+        print k > "/dev/stderr"
+}
+
+function flatten(A, Out,    sA, nr, nc, i, j, idx) {
     shape(A, sA)
+    idx=1
     clear_array(Out)
     for (i=1;i<=sA[1];i++) {
         for(j=1;j<=sA[2];j++) {
-            val=A[i, j]
-            push_vec(Out, val)
+            # push_vec(Out, val)
+            Out[idx]=A[i, j]
+            idx++
         }
     }
 }
@@ -112,10 +120,14 @@ function transpose(A, Out,    sA, i, j) {
     shape(A, sA)
     for (i=1;i<=sA[1];i++) {
         for(j=1;j<=sA[2];j++) {
-            val = A[i, j]
-            Out[j, i]=val
+            Out[j, i]=A[i, j]
         }
     }
+}
+
+function vec_to_row(A, Out,    i) {
+    for (i = 1; i <= length(A); i++)
+        Out[1, i] = A[i]
 }
 
 function create_mat_zeros(sX, sY, Out,    i,  j) {
@@ -183,7 +195,7 @@ function sigmoid_mat2d(A, Out,   sA,i,j) {
      shape(A, sA)
      for (i=1;i<=sA[1];i++) {
          for (j=1;j<=sA[2];j++) {
-             Out[i,j] = sigmoid(A[i,j])
+             Out[i,j] = sigmoid(A[1,j])
          }
      }
 }
@@ -227,6 +239,15 @@ function cross_enthropy_loss(p) {
     # Note: the real formula of cross enthropy is summation(C, y(i,j) * log(pij)), but if the
     # input y(i,j) is one hot encoded, we can get L = -log(pij)
     return -log(p) # yay, super simple
+}
+
+function avg(arr,      i, N, sum) {
+    N = length(arr)
+    sum = 0
+    for (i=1;i<=N;i++) {
+        sum += arr[i]
+    }
+    return sum/N
 }
 
 # BEGIN {
