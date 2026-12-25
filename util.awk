@@ -33,9 +33,9 @@ function print_mat(A,   sA, i, j) {
     shape(A, sA)
     nr=sA[1]
     nc=sA[2]
-    if (nr == 1 || nc==1) {
-        print "Warning: the provided array could be a vector, output could be unpredictable" > "/dev/stderr"
-    }
+    # if (nr == 1 || nc==1) {
+    #     print "Warning: the provided array could be a vector, output could be unpredictable" > "/dev/stderr"
+    # }
     for (i = 1; i <= nr; i++) {
         for (j = 1; j <= nc; j++)
             printf "%.6f ", A[i, j]  > "/dev/stderr"

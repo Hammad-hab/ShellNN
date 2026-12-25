@@ -1,6 +1,7 @@
 . load_data.sh
 
 data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
+label_path="./data/mnist/MNIST/raw/t10k-labels-idx1-ubyte"
 
 EPOCHS=10
 train() {
@@ -32,9 +33,10 @@ train() {
     for ((i=0; i<EPOCHS;i++)) {
         ((START=i*BATCH_SIZE))
         img_batch=$(get_n_images "$data_path" $START $BATCH_SIZE)
+        label_batch=$(get_n_labels "$label_path" $START $BATCH_SIZE)
         # show_images "$img_batch" $BATCH_SIZE
         printf "Running EPOCH%s\n" "$i"
-        printf "%s\nEND-BATCH\n" "$img_batch" >&3
+        printf "%s\nEND-BATCH\n" "$img_batch-$label_batch" >&3
 
         read -r RESPONSE <&4
         if [[ "$RESPONSE" != "DONE" ]]; then

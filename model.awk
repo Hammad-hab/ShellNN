@@ -35,10 +35,18 @@ BEGIN {
 
 {
     if ($0 == "END-BATCH") {
-        split(batch, images, "]")
+        split(batch, vals, "-")
+        imageBatch = vals[1]
+        labelBatch = vals[2]
+        # printf "%s", labelBatch > "/dev/stderr"
+        split(imageBatch, images, "]")
+        split(labelBatch, labels, " ")
         printf "Images extracted: %d\n", length(images) > "/dev/stderr"
+        printf "Labels extracted: %d\n", length(labels) > "/dev/stderr"
+        
         for (i=1;i<=length(images);i++) {
             image = images[i]
+            label =  labels[i]
             to_tensor(image, imageTensor)
 
 

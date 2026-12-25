@@ -70,6 +70,61 @@ get_n_images() {
 }
 
 
+
+get_n_labels() {
+    local file=$1
+    local start=$2
+    local count=$3
+    local magic=$(read_int32 "$file" 0)
+
+    if [ "$magic" != 2049 ]; then
+        echo "Error, magic number of $file doesn't match. Either the file is corrupted or you selected the wrong file"
+        exit 1
+    fi
+
+    local max_count=$(read_int32 "$file" 4)
+    local rows=$(read_int32 "$file" 8)
+    local cols=$(read_int32 "$file" 12)
+
+    if [ $((start+count)) -gt "$max_count" ]; then
+            echo "Error, attempted to load samples beyond dataset size."
+            exit 1
+    fi
+
+    local START=$((8 + start))
+    # labels=""
+    od -An -v -tu1 -j "$START" -N "$count" "$file" |
+         awk '{
+             for (i=1; i<=NF; i++) {
+                 printf "%d", $i
+                 if (i < NF) printf " "
+             }
+         }'
+    # for ((i=start; i<start+count; i++)); do
+    #     local START=$((16 + i*rows*cols))
+    #     local LENGTH=$((rows*cols))
+
+    #     label=$(od -An -v -tu1 -j $START -N $LENGTH "$file" |
+    #         awk -v cols="$cols" '
+    #         {
+    #             for (i = 1; i <= NF; i++) {
+    #                 printf "%d", $i
+    #                 if (++n % cols == 0)
+    #                     printf ")"
+    #                 else
+    #                     printf " "
+    #             }
+    #         }')
+    #     if [[ $((i+1)) -lt $((start+count)) ]]; then
+    #         labels+="$label"
+    #     fi
+    # done
+
+    printf -- '%s' "$labels"
+}
+
+
+
 show_image() {
     awk '
         {
@@ -109,3 +164,5 @@ show_images() {
 # This would allow me to make gradient descent without batching. I can combine
 # both the concatenation AND this idea to create mini-batch later too, but that's a different
 # process!.
+
+# get_n_labels "data/mnist/MNIST/raw/t10k-labels-idx1-ubyte" 0 16
