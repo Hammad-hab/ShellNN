@@ -166,6 +166,10 @@ function relu(x) {
    return max(0, x)
 }
 
+function sigmoid(x) {
+    return 1/(1+exp(-x))
+}
+
 function relu_mat2d(A, Out,   sA,i,j) {
      shape(A, sA)
      for (i=1;i<=sA[1];i++) {
@@ -174,6 +178,16 @@ function relu_mat2d(A, Out,   sA,i,j) {
          }
      }
 }
+
+function sigmoid_mat2d(A, Out,   sA,i,j) {
+     shape(A, sA)
+     for (i=1;i<=sA[1];i++) {
+         for (j=1;j<=sA[2];j++) {
+             Out[i,j] = sigmoid(A[i,j])
+         }
+     }
+}
+
 
 function pi() {
     return 3.14159265
@@ -206,6 +220,13 @@ function kaiming_he(sX, sY, Out,    fan_in, standarddv, i, j, x) {
 function clear_array(arr,    key) {
     for (key in arr)
         delete arr[key]
+}
+
+function cross_enthropy_loss(p) {
+    # https://www.geeksforgeeks.org/machine-learning/what-is-cross-entropy-loss-function/
+    # Note: the real formula of cross enthropy is summation(C, y(i,j) * log(pij)), but if the
+    # input y(i,j) is one hot encoded, we can get L = -log(pij)
+    return -log(p) # yay, super simple
 }
 
 # BEGIN {

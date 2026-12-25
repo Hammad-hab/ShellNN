@@ -63,8 +63,12 @@ BEGIN {
             do_forward(layer2, layer1OutRectified, layer2Out)
             relu_mat2d(layer2Out, layer2OutRectified)
             do_forward(layer3, layer2OutRectified, layer3Out)
+            sigmoid_mat2d(layer3Out, proba)
+
+            loss = cross_enthropy_loss(proba[label+1]) # labels go from 0->9, if we add 1 we can use that in awk's arrays
+            
             # Linear(784, 256, tensorT, l1)
-            print_mat(layer3Out)
+            print_mat(proba)
             # printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
         }
         # for (i = 1; i <= length(images); i++) {
