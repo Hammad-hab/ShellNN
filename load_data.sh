@@ -61,8 +61,9 @@ get_n_images() {
                         printf " "
                 }
             }')
+        imgs+="$img"
         if [[ $((i+1)) -lt $((start+count)) ]]; then
-            imgs+="$img]"
+            imgs+="]"
         fi
     done
 
