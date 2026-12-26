@@ -71,6 +71,18 @@ function mat_mul(a, b, Out,     sA, sB, i, j, sum) {
     }
 }
 
+
+function scalar_mul_mat2d(a, b, Out,     sA, i, j, sum) {
+    shape(a, sA)
+
+    for (i=1;i<=sA[1];i++)
+    {
+        for(j=1;j<=sA[2];j++) {
+            Out[i,j]=A[i, j]*b
+        }
+    }
+}
+
 function mat_add(a, b, Out,     sA, sB, i, j) {
     shape(a, sA)
     shape(b, sB)
@@ -130,6 +142,12 @@ function vec_to_row(A, Out,    i) {
         Out[1, i] = A[i]
 }
 
+function row_to_vec(A, Out,    sA, i) {
+    shape(A, sA);
+    for (i = 1; i <= sA[2]; i++)
+        Out[i] = A[1, i]
+}
+
 function create_mat_zeros(sX, sY, Out,    i,  j) {
     # mat_exp=""
     for (i=1;i<=sX;i++) {
@@ -181,6 +199,22 @@ function relu(x) {
 function sigmoid(x) {
     return 1/(1+exp(-x))
 }
+
+function softmax(z, Out,    sz, sum, i, zi) {
+    shape(z, sz)
+    sum = 0
+
+    for (i = 1; i <= sz[2]; i++) {
+        zi = z[1, i]
+        sum += exp(zi)
+    }
+
+    for (i = 1; i <= sz[2]; i++) {
+        zi = z[1, i]
+        Out[i] = exp(zi) / sum
+    }
+}
+
 
 function relu_mat2d(A, Out,   sA,i,j) {
      shape(A, sA)
