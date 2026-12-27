@@ -55,7 +55,9 @@ function mat_mul(a, b, Out,     sA, sB, i, j, sum) {
     shape(b, sB)
 
     if (sA[2] != sB[1]) {
-        printf "mat_mul: Error! shapes of matricies do not match." > "/dev/stderr"
+        printf "mat_mul: Error! shapes of matrices do not match.\n" \
+               "A: %dx%d, B: %dx%d\n", sA[1], sA[2], sB[1], sB[2] \
+               > "/dev/stderr"
         exit 1
     }
 
@@ -86,10 +88,14 @@ function scalar_mul_mat2d(a, b, Out,     sA, i, j, sum) {
 function element_mul_mat2d(a, b, Out,     sA, sB, i, j) {
     shape(a, sA)
     shape(b, sB)
+
     if (sA[1] != sB[1] || sA[2] != sB[2]) {
-        printf "element_mul_mat2d: Error! shapes of matricies do not match." > "/dev/stderr"
+        printf "element_mul_mat2d: Error! shapes of matrices do not match.\n" \
+               "A: %dx%d, B: %dx%d\n", sA[1], sA[2], sB[1], sB[2] \
+               > "/dev/stderr"
         exit 1
     }
+
 
     for (i=1;i<=sA[1];i++)
     {
