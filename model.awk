@@ -33,13 +33,11 @@ function dReluMat2d(A, Out,   sA,i,j) {
 
 function dL3(y_proba, y_label, delta_3,    i,j,s) {
     clear_array(delta_3)
-    shape(y_proba, s)
-
-    for (i=1; i<=s[1]; i++)
-        for (j=1; j<=s[2]; j++)
-            delta_3[i,j] = y_proba[i,j]
+    for (i in y_proba)
+        delta_3[i,1] = y_proba[i]
 
     delta_3[y_label+1,1] -= 1
+
 }
 
 function dL2(layer3, delta3, z2, delta_2,       W3, W3t, W3t_delta3, dReluMat, dReluMatT) {
@@ -68,7 +66,7 @@ function updateWeights(layer, eta0, dLxdWij,    sW,i,j,w) {
     for (i=1;i<=sW[1];i++) {
         for(j=0;j<=sW[2];j++) {
             w=layer["weights", i, j]
-            w=w-eta0*dLxdWij[i,j]
+            w=w-eta0*dLxdWij[i, j]
             layer["weights", i, j]=w
         }
     }
@@ -118,14 +116,14 @@ BEGIN {
             dL2(layer3, delta_3_out, layer2Out, delta_2_out)
             dL1(layer2, delta_2_out, layer1Out, delta_1_out)
 
-            printShape(delta_3_out)
-            # dL3dWij=mat_mul(delta_3_out, layer3Out)
-            # dL2dWij=mat_mul(delta_2_out, layer2Out)
-            # `dL1dWij=mat_mul(delta_1_out, layer1Out)
+            mat_mul(delta_3_out, layer3Out, dL3dWij)
+            mat_mul(delta_2_out, layer2Out, dL2dWij)
+            mat_mul(delta_1_out, layer1Out, dL1dWij)
 
-            # updateWeights(layer3, eta0, dL3dWij)
-            # updateWeights(layer2, eta0, dL2dWij)
-            # updateWeights(layer1, eta0, dL1dWij)
+            
+            updateWeights(layer3, eta0, dL3dWij)
+            updateWeights(layer2, eta0, dL2dWij)
+            updateWeights(layer1, eta0, dL1dWij)
 
 
             printf "%.6f\n", loss > "/dev/stderr"
