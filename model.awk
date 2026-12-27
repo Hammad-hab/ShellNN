@@ -66,11 +66,25 @@ function updateWeights(layer, eta0, dLxdWij,    sW,i,j,w) {
     for (i=1;i<=sW[1];i++) {
         for(j=0;j<=sW[2];j++) {
             w=layer["weights", i, j]
+            # b=layer["biases", 1, i]
             w=w-eta0*dLxdWij[i, j]
+            # b=b-eta*delta_n[i, j]
             layer["weights", i, j]=w
+            # layer["biases", i, j]=b
         }
     }
 }
+
+function updateBiases(layer, eta0, dB,      sB, i,b)
+{
+    shape(layer["biases"], sB)
+    for (i=1; i<=sB[2]; i++) {
+        b=layer["biases", 1, i]
+        b=b-eta0*dB[1,i]
+        layer["biases", 1, i] = b
+    }
+}
+
 
 BEGIN {
     srand()
@@ -116,15 +130,28 @@ BEGIN {
             dL2(layer3, delta_3_out, layer2Out, delta_2_out)
             dL1(layer2, delta_2_out, layer1Out, delta_1_out)
 
-            mat_mul(delta_3_out, layer3Out, dL3dWij)
-            mat_mul(delta_2_out, layer2Out, dL2dWij)
-            mat_mul(delta_1_out, layer1Out, dL1dWij)
+            # transpose(layer3Out, layer3OutT)
+            transpose(layer2OutRectified, layer2OutT)
+            transpose(delta_3_out, delta_3T)
+            mat_mul(layer2OutT, delta_3T, dL3dWij)
 
-            
+            transpose(layer1OutRectified, layer1OutT)
+            transpose(delta_2_out, delta_2T)
+            mat_mul(layer1OutT, delta_2T, dL2dWij)
+
+            transpose(imageTensor, imageTensorT)
+            transpose(delta_1_out, delta_1T)
+            mat_mul(imageTensorT, delta_1T, dL1dWij)
+
+
             updateWeights(layer3, eta0, dL3dWij)
             updateWeights(layer2, eta0, dL2dWij)
             updateWeights(layer1, eta0, dL1dWij)
 
+
+            updateBiases(layer3, eta0, delta_3T)
+            updateBiases(layer2, eta0, delta_2T)
+            updateBiases(layer1, eta0, delta_1T)
 
             printf "%.6f\n", loss > "/dev/stderr"
 
