@@ -247,6 +247,11 @@ function relu_mat2d(A, Out,   sA,i,j) {
      }
 }
 
+function printShape(A,  sA) {
+    shape(A, sA)
+    printf "%d x %d\n", sA[1], sA[2] > "/dev/stderr"
+}
+
 function sigmoid_mat2d(A, Out,   sA,i,j) {
      shape(A, sA)
      for (i=1;i<=sA[1];i++) {
