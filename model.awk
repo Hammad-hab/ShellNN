@@ -22,16 +22,40 @@ function dRelu(z) {
     return z > 0 ? 1 : 0
 }
 
-function dL3(y_proba, y_label) {
-    delta_3=y_proba-y_label
-    return delta_3
+function dReluMat2d(A, Out,   sA,i,j) {
+     shape(A, sA)
+     for (i=1;i<=sA[1];i++) {
+         for (j=1;j<=sA[2];j++) {
+             Out[i,j] = dRelu(A[i,j])
+         }
+     }
 }
 
-function dL2(layer3, delta3, dReluZ) {
+function dL3(y_proba, y_label, delta_3,    i) {
+    clear_array(delta_3)
+    for (i in y_proba)
+        delta_3[i] = y_proba[i]
+
+    delta_3[y_label+1] -= 1
+}
+
+function dL2(layer3, delta3, z2, delta_2,       W3, W3t, W3t_delta3, dReluMat) {
     W3=layer3["weights"]
     transpose(W3, W3t)
-    scalar_mul_mat2d(W3t, delta3)
+    dReluMat2d(z2, dReluMat)
+    scalar_mul_mat2d(W3t, delta3, W3t_delta3)
+    element_mul_mat2d(W3t_delta3, dReluMat, delta_2)
 }
+
+function dL1(layer2, delta2, z1, delta_1,       W2, W2t, W2t_delta2, dReluMat) {
+    W2=layer2["weights"]
+    transpose(W2, W2t)
+    dReluMat2d(z1, dReluMat)
+    scalar_mul_mat2d(W2t, delta2, W2t_delta2)
+    element_mul_mat2d(W2t_delta2, dReluMat, delta_1)
+}
+
+
 
 BEGIN {
     srand()
@@ -72,6 +96,11 @@ BEGIN {
             # sigmoid_mat2d(layer3Out, proba)
 
             loss = cross_enthropy_loss(proba[label+1]) # labels go from 0->9, if we add 1 we can use that in awk's arrays
+
+            dL3(proba, label, delta_3_out)
+            dL2(layer3, delta_3_out, layer2Out, delta_2_out)
+            dL1(layer2, delta_2_out, layer1Out, delta_1_out)
+            
             printf "%.6f\n", loss > "/dev/stderr"
 
             # Linear(784, 256, tensorT, l1)

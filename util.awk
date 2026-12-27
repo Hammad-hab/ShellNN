@@ -78,7 +78,23 @@ function scalar_mul_mat2d(a, b, Out,     sA, i, j, sum) {
     for (i=1;i<=sA[1];i++)
     {
         for(j=1;j<=sA[2];j++) {
-            Out[i,j]=A[i, j]*b
+            Out[i,j]=a[i, j]*b
+        }
+    }
+}
+
+function element_mul_mat2d(a, b, Out,     sA, sB, i, j) {
+    shape(a, sA)
+    shape(b, sB)
+    if (sA[1] != sB[1] || sA[2] != sB[2]) {
+        printf "element_mul_mat2d: Error! shapes of matricies do not match." > "/dev/stderr"
+        exit 1
+    }
+
+    for (i=1;i<=sA[1];i++)
+    {
+        for(j=1;j<=sA[2];j++) {
+            Out[i,j]=a[i, j]*b[i,j]
         }
     }
 }
