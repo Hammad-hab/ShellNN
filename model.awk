@@ -9,6 +9,15 @@ function do_forward(layer, x, layerOut,    _prod) {
     mat_add(_prod, layer["biases"], layerOut)
 }
 
+function save_to_csv(A, layer, type, file,      i, j, sA) {
+    shape(A, sA)
+    for (i = 1; i <= sA[1]; i++) {
+        for (j = 1; j <= sA[2]; j++) {
+            printf "%d,%s,%d,%d,%.17g\n", layer, type, i, j, A[i, j] > file
+        }
+    }
+}
+
 function to_tensor(image, output,    tensor, shapeT, flatTensor) {
     clear_array(output)
     create_mat(image, tensor, shapeT)
@@ -163,5 +172,6 @@ BEGIN {
 }
 
 END {
-    
+    printf "Saving model", loss > "/dev/stderr"
+    # save_to_csv
 }
