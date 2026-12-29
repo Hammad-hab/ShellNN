@@ -32,7 +32,7 @@ train() {
     START=0
     BATCH_SIZE=2
     losses=()
-    height=$(( $(tput lines) - 4 ))
+    # height=$(( $(tput lines) - 4 ))
     for ((i=0; i<EPOCHS;i++)) {
         ((START=i*BATCH_SIZE))
         img_batch=$(get_n_images "$data_path" $START $BATCH_SIZE)
