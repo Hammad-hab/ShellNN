@@ -4,7 +4,7 @@
 data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
 label_path="./data/mnist/MNIST/raw/t10k-labels-idx1-ubyte"
 
-EPOCHS=100
+EPOCHS=2
 train() {
     rm model_batch_pipe model_response_pipe
     mkfifo model_batch_pipe;

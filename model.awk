@@ -173,5 +173,13 @@ BEGIN {
 
 END {
     printf "Saving model", loss > "/dev/stderr"
-    # save_to_csv
+    save = "model.csv"
+    print "layer,type,row,col,value" > save
+    save_to_csv(layer1["weights"], 1, "w", save)
+    save_to_csv(layer1["biases"],  1, "b", save)
+    save_to_csv(layer2["weights"], 2, "w", save)
+    save_to_csv(layer2["biases"],  2, "b", save)
+    save_to_csv(layer3["weights"], 3, "w", save)
+    save_to_csv(layer3["biases"],  3, "b", save)
+    close(save)
 }
