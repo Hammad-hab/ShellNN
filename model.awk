@@ -61,28 +61,18 @@ function dL1(layer2, delta2, z1, delta_1,       W2, W2t, W2t_delta2, dReluMat, d
 # whose intentional behavior is to write to the same variable
 # that was supplied as input.
 # If any overriding issues arise later, inspect THIS FUNCTION first
-function updateWeights(layer, eta0, dLxdWij,    sW,i,j,w) {
-    shape(layer["weights"], sW)
-    for (i=1;i<=sW[1];i++) {
-        for(j=0;j<=sW[2];j++) {
-            w=layer["weights", i, j]
-            # b=layer["biases", 1, i]
-            w=w-eta0*dLxdWij[i, j]
-            # b=b-eta*delta_n[i, j]
-            layer["weights", i, j]=w
-            # layer["biases", i, j]=b
-        }
-    }
+function updateWeights(W, eta0, dW,    sW,i,j) {
+    shape(W, sW)
+    for (i=1;i<=sW[1];i++)
+        for (j=1;j<=sW[2];j++)
+            W[i, j] -= eta0*dW[i, j]
 }
 
-function updateBiases(layer, eta0, dB,      sB, i,b)
-{
-    shape(layer["biases"], sB)
-    for (i=1; i<=sB[2]; i++) {
-        b=layer["biases", 1, i]
-        b=b-eta0*dB[1,i]
-        layer["biases", 1, i] = b
-    }
+
+function updateBiases(B, eta0, dB,    sB,j) {
+    shape(B, sB)
+    for (j=1;j<=sB[2];j++)
+        B[1, j] -= eta0*dB[1, j]
 }
 
 
@@ -144,16 +134,16 @@ BEGIN {
             mat_mul(imageTensorT, delta_1T, dL1dWij)
 
 
-            updateWeights(layer3, eta0, dL3dWij)
-            updateWeights(layer2, eta0, dL2dWij)
-            updateWeights(layer1, eta0, dL1dWij)
+            updateWeights(layer3["weights"], eta0, dL3dWij)
+            updateWeights(layer2["weights"], eta0, dL2dWij)
+            updateWeights(layer1["weights"], eta0, dL1dWij)
 
 
-            updateBiases(layer3, eta0, delta_3T)
-            updateBiases(layer2, eta0, delta_2T)
-            updateBiases(layer1, eta0, delta_1T)
+            updateBiases(layer3["biases"], eta0, delta_3T)
+            updateBiases(layer2["biases"], eta0, delta_2T)
+            updateBiases(layer1["biases"], eta0, delta_1T)
 
-            printf "%.6f\n", loss > "/dev/stderr"
+            # printf "%.6f\n", loss > "/dev/stderr"
 
             # Linear(784, 256, tensorT, l1)
             # print_mat(proba)
@@ -161,8 +151,10 @@ BEGIN {
             losses[i]=loss
             # printf "Matrix1 Rows %d, Cols %d\n", shapeF[1], shapeF[2] > "/dev/stderr"
         }
-        printf "Average: %.6f\n", avg(losses) > "/dev/stderr"
-        print "DONE"
+
+        # printf "Average: %.6f\n", avg(losses) > "/dev/stderr"
+        printf "DONE-%.0f\n", avg(losses)*1000
+
         batch = ""
         fflush()
     } else {

@@ -73,18 +73,6 @@ function mat_mul(a, b, Out,     sA, sB, i, j, sum) {
     }
 }
 
-
-function scalar_mul_mat2d(a, b, Out,     sA, i, j, sum) {
-    shape(a, sA)
-
-    for (i=1;i<=sA[1];i++)
-    {
-        for(j=1;j<=sA[2];j++) {
-            Out[i,j]=a[i, j]*b
-        }
-    }
-}
-
 function element_mul_mat2d(a, b, Out,     sA, sB, i, j) {
     shape(a, sA)
     shape(b, sB)
@@ -310,22 +298,3 @@ function avg(arr,      i, N, sum) {
     }
     return sum/N
 }
-
-# BEGIN {
-    # create_mat("4 7 2 9 1\n6 3 8 5 2\n1 9 4 7 6\n8 2 5 3 9; 7 6 1 4 8", A)
-    # create_mat("3 8 1 5 7; 9 2 6 4 1; 5 7 3 8 2; 1 4 9 6 3; 8 5 2 7 4", B)
-    # create_mat_zeros(5, 5, B)
-    # print_mat(B)
-    # srand();
-
-    # kaiming_he(256, 784, layer["w"])
-    # print "Direct access:"
-    # print layer["w"][1,1]
-    # print layer["w"][1,2]
-    # print layer["w"][2,1]
-    # print_mat(layer["w"])
-    # printf "\n"
-    #
-    # for (i = 1; i <= 10; i++)
-        # print box_muller_norm()
-# }

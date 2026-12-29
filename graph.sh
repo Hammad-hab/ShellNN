@@ -144,5 +144,38 @@ create_graph() {
         printf '%s\n' "$line"
     done
 
+    printf '%*s└' $((offset + 9)) ''
+    for ((c = 0; c < $((n+5)); c++)); do printf '─'; done
+    printf '\n'
+
     unset -f _scale
 }
+
+
+# plot_loss() {   # usage: plot_loss WIDTH HEIGHT values...
+#     local w=$1 h=$2
+#     shift 2
+#     printf '%s\n' "$@" | awk -v w="$w" -v h="$h" '
+#         NF { v[++n] = $1 }
+#         END {
+#             first = n > w ? n - w + 1 : 1     # keep only the latest w points
+#             for (i = first; i <= n; i++) {
+#                 if (i == first || v[i] < min) min = v[i]
+#                 if (i == first || v[i] > max) max = v[i]
+#             }
+#             for (i = first; i <= n; i++) {
+#                 r = max > min ? int((v[i] - min) / (max - min) * (h - 1) + 0.5) : int(h / 2)
+#                 dot[r, i - first] = 1
+#             }
+#             for (r = h - 1; r >= 0; r--) {
+#                 label = ""
+#                 if (n) label = sprintf("%.0f", min + (max - min) * r / (h - 1))
+#                 line = sprintf("%8s ┤", label)
+#                 for (c = 0; c < w; c++) line = line (((r, c) in dot) ? "•" : " ")
+#                 print line
+#             }
+#             line = sprintf("%8s └", "")
+#             for (c = 0; c < w; c++) line = line "─"
+#             print line
+#         }'
+# }
