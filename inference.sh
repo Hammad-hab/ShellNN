@@ -35,6 +35,10 @@ set_px() {
     printf '\033[%d;%dH%s' "$2" $(( px * 2 + 2 )) "$block"
 }
 
+predict() {
+    
+}
+
 old=$(stty -g)
 stty -echo -icanon
 printf '\033[?25l\033[?1002h\033[?1006h' # https://dannywillems.github.io/blog/2026/03/17/mouse-tracking-terminal-escape-sequences/#enable-mouse-tracking
