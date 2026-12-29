@@ -87,9 +87,13 @@ function updateBiases(B, eta0, dB,    sB,j) {
 
 BEGIN {
     srand()
-    create_layer(784, 256, layer1)
-    create_layer(256, 128, layer2)
-    create_layer(128, 10, layer3)
+    if (!load_from_csv("model.csv", layer1, layer2, layer3)) {
+        print "could not load model.csv" > "/dev/stderr"
+        create_layer(784, 256, layer1)
+        create_layer(256, 128, layer2)
+        create_layer(128, 10, layer3)
+    }
+    
     eta0=0.01
 }
 
@@ -163,23 +167,21 @@ BEGIN {
 
         # printf "Average: %.6f\n", avg(losses) > "/dev/stderr"
         printf "DONE-%.6f\n", avg(losses)
-
+        
+        printf "Saving model", loss > "/dev/stderr"
+        save = "model.csv"
+        print "layer,type,row,col,value" > save
+        save_to_csv(layer1["weights"], 1, "w", save)
+        save_to_csv(layer1["biases"],  1, "b", save)
+        save_to_csv(layer2["weights"], 2, "w", save)
+        save_to_csv(layer2["biases"],  2, "b", save)
+        save_to_csv(layer3["weights"], 3, "w", save)
+        save_to_csv(layer3["biases"],  3, "b", save)
+        close(save)
+        
         batch = ""
         fflush()
     } else {
         batch = batch $0
     }
-}
-
-END {
-    printf "Saving model", loss > "/dev/stderr"
-    save = "model.csv"
-    print "layer,type,row,col,value" > save
-    save_to_csv(layer1["weights"], 1, "w", save)
-    save_to_csv(layer1["biases"],  1, "b", save)
-    save_to_csv(layer2["weights"], 2, "w", save)
-    save_to_csv(layer2["biases"],  2, "b", save)
-    save_to_csv(layer3["weights"], 3, "w", save)
-    save_to_csv(layer3["biases"],  3, "b", save)
-    close(save)
 }

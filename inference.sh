@@ -36,7 +36,15 @@ set_px() {
 }
 
 predict() {
+    row=2
+    result=$(printf '%s\n' "${pixels[*]}" |
+        awk -f util.awk -f inference.awk 2>&1)
+
     
+    while IFS= read -r line; do
+        printf '\033[%d;%dH\033[K%s' "$row" $((SIZE * 2 + 5)) "$line"
+        ((row++))
+    done <<< "$result"
 }
 
 old=$(stty -g)
@@ -69,5 +77,7 @@ while IFS= read -r -n 1 key; do
             elif (( button == 2 || button == 34 )); then # 2 means right clkc, 35 means right click and drag
                 set_px "$x" "$y" 0
             fi
+
+             [[ $character == m ]] && predict
     esac
 done

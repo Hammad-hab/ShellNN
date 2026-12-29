@@ -4,7 +4,7 @@
 data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
 label_path="./data/mnist/MNIST/raw/t10k-labels-idx1-ubyte"
 
-EPOCHS=2
+EPOCHS=1000
 train() {
     rm model_batch_pipe model_response_pipe
     mkfifo model_batch_pipe;
@@ -30,7 +30,7 @@ train() {
 
 
     START=0
-    BATCH_SIZE=2
+    BATCH_SIZE=16
     losses=()
     # height=$(( $(tput lines) - 4 ))
     for ((i=0; i<EPOCHS;i++)) {
@@ -42,7 +42,7 @@ train() {
         printf "%s\nEND-BATCH\n" "$img_batch-$label_batch" >&3
         clear
         create_graph "${losses[@]}"
-        
+
         read -r RESPONSE <&4
         if [[ "$RESPONSE" != DONE-* ]]; then
             printf "Train loop encountered unexpected output from process %s. Epoch %s, Response %s\n" "$processid" "$i" "$RESPONSE"

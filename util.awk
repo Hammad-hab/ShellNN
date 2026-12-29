@@ -235,6 +235,26 @@ function relu_mat2d(A, Out,   sA,i,j) {
      }
 }
 
+function set_value(M, i, j, v) {
+    M[i, j] = v
+}
+
+function load_from_csv(file, l1, l2, l3,    line,f,n) {
+    while ((getline line < file) > 0) {
+        split(line, f, ",")
+        if (f[2] != "w" && f[2] != "b") continue    # skips the header
+        if (f[1] == 1 && f[2] == "w") set_value(l1["weights"], f[3], f[4], f[5] + 0)
+        if (f[1] == 1 && f[2] == "b") set_value(l1["biases"],  f[3], f[4], f[5] + 0)
+        if (f[1] == 2 && f[2] == "w") set_value(l2["weights"], f[3], f[4], f[5] + 0)
+        if (f[1] == 2 && f[2] == "b") set_value(l2["biases"],  f[3], f[4], f[5] + 0)
+        if (f[1] == 3 && f[2] == "w") set_value(l3["weights"], f[3], f[4], f[5] + 0)
+        if (f[1] == 3 && f[2] == "b") set_value(l3["biases"],  f[3], f[4], f[5] + 0)
+        n++
+    }
+    close(file)
+    return n + 0
+}
+
 function printShape(A,  sA) {
     shape(A, sA)
     printf "%d x %d\n", sA[1], sA[2] > "/dev/stderr"
