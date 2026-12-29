@@ -153,7 +153,7 @@ BEGIN {
         }
 
         # printf "Average: %.6f\n", avg(losses) > "/dev/stderr"
-        printf "DONE-%.0f\n", avg(losses)*1000
+        printf "DONE-%.6f\n", avg(losses)
 
         batch = ""
         fflush()

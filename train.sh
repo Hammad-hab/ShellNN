@@ -30,8 +30,8 @@ train() {
 
 
     START=0
-    BATCH_SIZE=16
-    losses=(0 0 0)
+    BATCH_SIZE=2
+    losses=()
     height=$(( $(tput lines) - 4 ))
     for ((i=0; i<EPOCHS;i++)) {
         ((START=i*BATCH_SIZE))
@@ -41,7 +41,7 @@ train() {
         # printf "Running EPOCH%s\n" "$i"
         printf "%s\nEND-BATCH\n" "$img_batch-$label_batch" >&3
         clear
-        create_graph -h "$height" -o 12 "${losses[@]}"
+        create_graph "${losses[@]}"
         
         read -r RESPONSE <&4
         if [[ "$RESPONSE" != DONE-* ]]; then
@@ -50,7 +50,6 @@ train() {
         else
             loss="${RESPONSE#DONE-}"
             losses+=("$loss")
-            
             # printf "Epoch %s loss: %s\n" "$i" "$loss"
         fi
     }
