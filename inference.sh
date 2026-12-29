@@ -29,10 +29,15 @@ clr() {
 
 set_px() {
     (( $1 >= 2 && $1 <= SIZE * 2 + 1 && $2 >= 2 && $2 <= SIZE + 1 )) || return
-    local px=$(( ($1 - 2) / 2 )) py=$(( $2 - 2 )) block="  "
+
+    local px=$(( ($1 - 2) / 2 ))
+    local py=$(( $2 - 2 ))
+    local color=$(( 232 + $3 * 23 / 255 ))
+
     pixels[py * SIZE + px]=$3
-    (( $3 )) && block="██"
-    printf '\033[%d;%dH%s' "$2" $(( px * 2 + 2 )) "$block"
+
+    printf '\033[%d;%dH\033[48;5;%dm  \033[0m' \
+        "$2" "$((px * 2 + 2))" "$color"
 }
 
 predict() {
@@ -73,7 +78,10 @@ while IFS= read -r -n 1 key; do
             IFS=';' read -r button x y <<< "$seq"
             
             if (( button == 0 || button == 32 )); then # 0 means left click, 32 menas left click and drag
-                set_px "$x" "$y" 255
+                set_px "$x" "$y" 255  # Lightest grey
+                set_px "$x" "$((y+1))" 128
+                set_px "$((x+1))" "$y" 128
+                
             elif (( button == 2 || button == 34 )); then # 2 means right clkc, 35 means right click and drag
                 set_px "$x" "$y" 0
             fi
