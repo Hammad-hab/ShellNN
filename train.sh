@@ -1,16 +1,16 @@
 . load_data.sh
 . graph.sh
 
-data_path="./data/mnist/MNIST/raw/t10k-images-idx3-ubyte"
-label_path="./data/mnist/MNIST/raw/t10k-labels-idx1-ubyte"
+data_path="./data/mnist/MNIST/raw/train-images-idx3-ubyte"
+label_path="./data/mnist/MNIST/raw/train-labels-idx1-ubyte"
 
 EPOCHS=1000
 train() {
-    rm model_batch_pipe model_response_pipe
+    rm model_batch_pipe model_res_pipe
     mkfifo model_batch_pipe;
-    mkfifo model_response_pipe;
+    mkfifo model_res_pipe;
 
-    awk -f util.awk -f model.awk < model_batch_pipe >  model_response_pipe &
+    awk -f util.awk -f model.awk < model_batch_pipe >  model_res_pipe &
     processid=$!
 
     cleanup() {
@@ -19,14 +19,14 @@ train() {
             wait "$processid" 2>/dev/null
             exec 3>&-
             exec 4>&-
-            rm -f model_batch_pipe model_response_pipe
+            rm -f model_batch_pipe model_res_pipe
     }
     trap cleanup EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
 
     exec 3>model_batch_pipe
-    exec 4<>model_response_pipe
+    exec 4<model_res_pipe
 
 
     START=0
@@ -58,7 +58,7 @@ train() {
     exec 4>&-
     wait "$processid"
 
-    rm model_batch_pipe model_response_pipe
+    rm model_batch_pipe model_res_pipe
  }
 
 train

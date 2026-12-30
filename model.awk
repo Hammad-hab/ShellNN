@@ -93,8 +93,8 @@ BEGIN {
         create_layer(256, 128, layer2)
         create_layer(128, 10, layer3)
     }
-    
-    eta0=0.01
+
+    eta0=0.001
 }
 
 {
@@ -156,7 +156,7 @@ BEGIN {
             updateBiases(layer2["biases"], eta0, delta_2T)
             updateBiases(layer1["biases"], eta0, delta_1T)
 
-            # printf "%.6f\n", loss > "/dev/stderr"
+            printf "%.6f\n", loss > "/dev/stderr"
 
             # Linear(784, 256, tensorT, l1)
             # print_mat(proba)
@@ -166,8 +166,9 @@ BEGIN {
         }
 
         # printf "Average: %.6f\n", avg(losses) > "/dev/stderr"
+        # print "awk: computing avg" > "/dev/stderr"
         printf "DONE-%.6f\n", avg(losses)
-        
+
         printf "Saving model", loss > "/dev/stderr"
         save = "model.csv"
         print "layer,type,row,col,value" > save
@@ -178,9 +179,10 @@ BEGIN {
         save_to_csv(layer3["weights"], 3, "w", save)
         save_to_csv(layer3["biases"],  3, "b", save)
         close(save)
-        
+
         batch = ""
-        fflush()
+        fflush("/dev/stdout")
+        # print "awk: DONE sent" > "/dev/stderr"
     } else {
         batch = batch $0
     }

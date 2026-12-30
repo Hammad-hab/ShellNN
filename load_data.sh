@@ -41,10 +41,11 @@ get_n_images() {
     local rows=$(read_int32 "$file" 8)
     local cols=$(read_int32 "$file" 12)
 
-    if [ $count -gt $max_count ]; then
-        echo "Error, get_n_images attempted to load $count samples even though dataset only had $max_count"
-        exit 1
-    fi
+   if [ $((start+count)) -gt "$max_count" ]; then
+       echo "Error, attempted to load samples beyond dataset size."
+       exit 1
+   fi
+   
     imgs=""
     for ((i=start; i<start+count; i++)); do
         local START=$((16 + i*rows*cols))

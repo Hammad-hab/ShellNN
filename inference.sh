@@ -79,8 +79,10 @@ while IFS= read -r -n 1 key; do
             
             if (( button == 0 || button == 32 )); then # 0 means left click, 32 menas left click and drag
                 set_px "$x" "$y" 255  # Lightest grey
-                set_px "$x" "$((y+1))" 128
-                set_px "$((x+1))" "$y" 128
+                set_px "$x" "$((y+1))" 255
+                set_px "$x" "$((y-1))" 255
+                set_px "$((x+1))" "$y" 255
+                set_px "$((x-1))" "$y" 255
                 
             elif (( button == 2 || button == 34 )); then # 2 means right clkc, 35 means right click and drag
                 set_px "$x" "$y" 0
